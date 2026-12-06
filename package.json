@@ -59,10 +59,12 @@
     "lint": "oxlint src tsdown.config.ts",
     "typecheck": "tsc -p tsconfig.host.json --noEmit && tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.tools.json --noEmit",
     "build": "tsdown && tsc -p tsconfig.host.build.json --emitDeclarationOnly && tsc -p tsconfig.client.build.json --emitDeclarationOnly",
+    "pack:dsh": "node scripts/pack-dsh.mjs",
     "pack:check": "pnpm pack"
   },
   "engines": {
-    "node": "^22.19.0 || >=24.0.0"
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": "^0.2.3-alpha.3"
   },
   "packageManager": "pnpm@11.28.5",
   "peerDependencies": {

@@ -53,6 +53,29 @@ dsh web
 ```
 
 
+#### Install from GitHub Releases (`.tgz` online install)
+
+You can install a release tarball directly via CLI or by pasting the HTTPS URL into **Plugins → Add plugin** in the DSH Web UI (compatible with `engines.dsh: "^0.2.3-alpha.3"`):
+
+```bash
+# Default (native) mode (DSH_HOME=~/.dsh)
+dsh plugin --profile web add \
+  https://github.com/EIoT-Lab/DSH-RAG/releases/download/v0.1.2/kai232-dsh-rag-0.1.2.tgz
+
+# ThingsBoard mode
+DSH_HOME="$HOME/.dsh-hosts/ec2882c0-6964-11f1-9146-c78c3e9c6c4b" \
+  dsh plugin --profile web add \
+  https://github.com/EIoT-Lab/DSH-RAG/releases/download/v0.1.2/kai232-dsh-rag-0.1.2.tgz
+```
+
+To build and publish a release tarball:
+
+```bash
+pnpm run pack:dsh
+# Output: dist/kai232-dsh-rag-<version>.tgz
+gh release create v0.1.2 dist/kai232-dsh-rag-0.1.2.tgz --title "v0.1.2" --generate-notes
+```
+
 #### Run from the DeepSeek Harness source repository
 
 ```powershell

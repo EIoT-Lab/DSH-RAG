@@ -54,6 +54,29 @@ dsh web
 ```
 
 
+#### 通过 GitHub Releases 在线安装（`.tgz`）
+
+支持直接通过命令行或 DSH Web 界面 **Plugins → Add plugin** 粘贴 Release `.tgz` 直链安装（`engines.dsh` 兼容 `^0.2.3-alpha.3`）：
+
+```bash
+# 默认（native）模式（DSH_HOME=~/.dsh）
+dsh plugin --profile web add \
+  https://github.com/EIoT-Lab/DSH-RAG/releases/download/v0.1.2/kai232-dsh-rag-0.1.2.tgz
+
+# ThingsBoard 模式
+DSH_HOME="$HOME/.dsh-hosts/ec2882c0-6964-11f1-9146-c78c3e9c6c4b" \
+  dsh plugin --profile web add \
+  https://github.com/EIoT-Lab/DSH-RAG/releases/download/v0.1.2/kai232-dsh-rag-0.1.2.tgz
+```
+
+本地打包与发布 Release：
+
+```bash
+pnpm run pack:dsh
+# 产物：dist/kai232-dsh-rag-<version>.tgz
+gh release create v0.1.2 dist/kai232-dsh-rag-0.1.2.tgz --title "v0.1.2" --generate-notes
+```
+
 #### 从 DeepSeek Harness 源码运行
 
 ```powershell
