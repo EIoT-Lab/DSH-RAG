@@ -1,19 +1,25 @@
 import type { Context } from '@deepseek-ai/cordis'
-import { useCallback, useEffect, useState } from 'react'
-import type { PropsLocale, PropsRuntime, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
+import { type JSX, useCallback, useEffect, useState } from 'react'
+import type { PropsLocale, PropsRuntime, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import type { InputTriggerServiceContract, InputTriggerSource } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
-import type { ConversationMatch, ConversationNodeDefinition, IWorkspaces } from '@deepseek-ai/dsh-client-runtime/client'
+import type { ConversationMatch, ConversationNodeDefinition } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import { isAppendSurfaceEvent } from '@deepseek-ai/dsh-session/surface'
+import type {} from '@deepseek-ai/dsh-api-remotes/client'
+import type {} from '@deepseek-ai/dsh-api-session-controller/client'
+import type {} from '@deepseek-ai/dsh-api-session-controller/remote'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
+import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-slots'
+import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-tool/client'
 import { DSH_RAG_LOCALE_NS, en, type DshRagLocaleKey, zh } from './locales.ts'
 import { DSH_RAG_STYLES } from './styles.ts'
 
-export const inject = ['slots', 'locale', 'inputTriggers', 'workspaces', 'conversationEvents', 'sessions', 'conversation']
+export const inject = ['slots', 'locale', 'inputTriggers', 'uiConversation', 'sessions', 'conversation', 'remote', 'remote.session']
 
 type T = TranslateNS<typeof DSH_RAG_LOCALE_NS>
 type LocalizedProps = PropsLocale<typeof DSH_RAG_LOCALE_NS>
@@ -34,7 +40,7 @@ interface ClientRetrievalNode {
   readonly commandId: string
 }
 
-declare module '@deepseek-ai/dsh-client-ui-conversation/client' {
+declare module '@deepseek-ai/dsh-client-ui-chat/client' {
   interface ChatNodeDataMap {
     'dsh-rag/retrieval': ClientRetrievalNode
   }
@@ -578,13 +584,12 @@ function DshRagCommandView(props: PropsRuntime<'conversation.chat.commandview', 
 export function apply(ctx: Context): void {
   ctx.effect(() => ctx.locale.register(DSH_RAG_LOCALE_NS, { zh, en }), 'dsh-rag: bilingual UI dictionaries')
   const t = ctx.locale.bind(DSH_RAG_LOCALE_NS)
-  const workspaces = ctx.get('workspaces') as IWorkspaces
-  const KnowledgeSettingsView = (props: LocalizedProps): JSX.Element => <KnowledgeSettings {...props} openPath={async path => { await workspaces.openPath(path) }} />
+  const KnowledgeSettingsView = (props: LocalizedProps): JSX.Element => <KnowledgeSettings {...props} openPath={async path => { await ctx.remote.session.openWorkspacePath({ path }) }} />
   ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: 'dsh-rag', order: 40, label: () => t('nav.settings'), locale: DSH_RAG_LOCALE_NS }, KnowledgeSettingsView))
   ctx.slots.inject('conversation.view', () => ctx.slots.register({ name: 'conversation.view', id: 'knowledge', order: 20, label: () => t('nav.conversation'), locale: DSH_RAG_LOCALE_NS }, KnowledgeConversation))
   ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({ name: 'tool.call.toolview', key: 'knowledge_search', locale: DSH_RAG_LOCALE_NS }, KnowledgeToolView))
-  ctx.effect(() => ctx.conversationEvents.register(retrievalStateDefinition), 'dsh-rag: retrieval conversation state')
-  ctx.effect(() => ctx.conversationEvents.register(retrievalConversationDefinition), 'dsh-rag: retrieval conversation card')
+  ctx.effect(() => ctx.uiConversation.events.register(retrievalStateDefinition), 'dsh-rag: retrieval conversation state')
+  ctx.effect(() => ctx.uiConversation.events.register(retrievalConversationDefinition), 'dsh-rag: retrieval conversation card')
   ctx.slots.inject('conversation.chat.node', () => ctx.slots.register({ name: 'conversation.chat.node', key: 'dsh-rag/retrieval', locale: DSH_RAG_LOCALE_NS }, KnowledgeRetrievalView))
   ctx.slots.inject('conversation.chat.commandview', () => ctx.slots.register({ name: 'conversation.chat.commandview', key: 'rag', locale: DSH_RAG_LOCALE_NS }, DshRagCommandView))
   const inputTriggers = ctx.get('inputTriggers') as InputTriggerServiceContract
@@ -600,7 +605,7 @@ export function apply(ctx: Context): void {
       return body.knowledgeBases.map(item => ({
         name: `rag · ${item.name}`,
         description: `${t('picker.useOnceDescription')} · ${documentCount(item, t)} · ${syncLabel(item, t)}`,
-        icon: '📚',
+        icon: KnowledgeIcon,
         section: t('picker.useOnceSection'),
         value: item.name,
       }))
@@ -626,7 +631,7 @@ export function apply(ctx: Context): void {
         .map(item => ({
           name: item.name,
           description: `${t('picker.useOnceDescription')} · ${documentCount(item, t)} · ${syncLabel(item, t)}`,
-          icon: '📚',
+          icon: KnowledgeIcon,
           section: t('picker.useOnceSection'),
           value: item.name,
         }))

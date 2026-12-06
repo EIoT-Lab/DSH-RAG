@@ -1,4 +1,4 @@
-import type { LocaleDictOf } from '@deepseek-ai/dsh-client-ui-slots'
+import type { LocaleDictOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 
 export const DSH_RAG_LOCALE_NS = 'dsh-rag'
 
@@ -264,7 +264,7 @@ export const en = {
   'locator.previewHint': 'This panel shows the extracted source text and its indexed location. Open original file uses the system application, which may not support automatic navigation.',
 } satisfies LocaleDictOf<typeof DSH_RAG_LOCALE_NS>
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     'dsh-rag': DshRagLocaleKey
   }

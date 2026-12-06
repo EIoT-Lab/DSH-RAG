@@ -46,6 +46,12 @@ export * from './session-state-store.ts'
 export const name = '@kai232/dsh-rag'
 export const inject = ['tools']
 
+declare module '@deepseek-ai/dsh-llm' {
+  interface MessageSourceMap {
+    'dsh-rag': { kind: 'dsh-rag' }
+  }
+}
+
 const credential = credentialRef('SILICONFLOW_API_KEY')
 
 type ProviderHealthStatus = 'checking' | 'connected' | 'unconfigured' | 'invalid-credential' | 'unavailable'
@@ -66,9 +72,10 @@ function writeJson(res: ServerResponse, status: number, value: unknown): void {
   res.end(JSON.stringify(value))
 }
 
-function originAllowed(req: IncomingMessage, port: number): boolean {
+function originAllowed(req: IncomingMessage, port: number | undefined): boolean {
   const origin = req.headers.origin
   if (origin === undefined) return true
+  if (port === undefined) return false
   return origin === `http://127.0.0.1:${port}` || origin === `http://localhost:${port}`
 }
 
@@ -192,7 +199,7 @@ export async function apply(ctx: Context): Promise<void> {
         })
         agent.inject(createUserMessage({
           content: [{ type: 'text', text: renderRetrievalContext(result, selectedNames) }],
-          source: { kind: 'plugin', plugin: 'dsh-rag' },
+          source: { kind: 'dsh-rag' },
         }))
         activations.issue(agent, String(message.id), result)
         signal.throwIfAborted()
@@ -304,7 +311,7 @@ export async function apply(ctx: Context): Promise<void> {
           writeJson(res, 403, { ok: false, error: 'origin-not-allowed' })
           return
         }
-        const pathname = new URL(req.url ?? '/', `http://127.0.0.1:${routeCtx.webServer.port}`).pathname
+        const pathname = new URL(req.url ?? '/', `http://127.0.0.1:${routeCtx.webServer.port ?? 0}`).pathname
         try {
           if (pathname === '/dsh-rag/api/v1/provider' && req.method === 'GET') {
             const settings = providerSettings.get()
